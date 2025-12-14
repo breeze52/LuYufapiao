@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.luyu.finance.mapper.LyFinanceMapper">
+    
+    <resultMap type="LyFinance" id="LyFinanceResult">
+        <result property="id"    column="id"    />
+        <result property="comname"    column="comname"    />
+        <result property="dep"    column="dep"    />
+        <result property="name"    column="name"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <resultMap id="LyFinanceLyFinanceSonResult" type="LyFinance" extends="LyFinanceResult">
+        <collection property="lyFinanceSonList" ofType="LyFinanceSon" column="id" select="selectLyFinanceSonList" />
+    </resultMap>
+
+    <resultMap type="LyFinanceSon" id="LyFinanceSonResult">
+        <result property="id"    column="id"    />
+        <result property="item"    column="item"    />
+        <result property="spec"    column="spec"    />
+        <result property="number"    column="number"    />
+        <result property="price"    column="price"    />
+        <result property="total"    column="total"    />
+        <result property="type"    column="type"    />
+        <result property="remark"    column="remark"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectLyFinanceVo">
+        select id, comname, dep, name, create_time, update_by, update_time, remark from ly_finance
+    </sql>
+
+    <select id="selectLyFinanceList" parameterType="LyFinance" resultMap="LyFinanceResult">
+        <include refid="selectLyFinanceVo"/>
+        <where>  
+            <if test="comname != null  and comname != ''"> and comname like concat('%', #{comname}, '%')</if>
+            <if test="dep != null  and dep != ''"> and dep = #{dep}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectLyFinanceById" parameterType="Long" resultMap="LyFinanceLyFinanceSonResult">
+        select id, comname, dep, name, create_time, update_by, update_time, remark
+        from ly_finance
+        where id = #{id}
+    </select>
+
+    <select id="selectLyFinanceSonList" resultMap="LyFinanceSonResult">
+        select id, item, spec, number, price, total, type, remark, create_time, update_by, update_time
+        from ly_finance_son
+        where id = #{id}
+    </select>
+
+    <insert id="insertLyFinance" parameterType="LyFinance" useGeneratedKeys="true" keyProperty="id">
+        insert into ly_finance
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="comname != null">comname,</if>
+            <if test="dep != null">dep,</if>
+            <if test="name != null">name,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="comname != null">#{comname},</if>
+            <if test="dep != null">#{dep},</if>
+            <if test="name != null">#{name},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLyFinance" parameterType="LyFinance">
+        update ly_finance
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="comname != null">comname = #{comname},</if>
+            <if test="dep != null">dep = #{dep},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteLyFinanceById" parameterType="Long">
+        delete from ly_finance where id = #{id}
+    </delete>
+
+    <delete id="deleteLyFinanceByIds" parameterType="String">
+        delete from ly_finance where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteLyFinanceSonByIds" parameterType="String">
+        delete from ly_finance_son where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteLyFinanceSonById" parameterType="Long">
+        delete from ly_finance_son where id = #{id}
+    </delete>
+
+    <insert id="batchLyFinanceSon">
+        insert into ly_finance_son( id, item, spec, number, price, total, type, remark, create_time, update_by, update_time) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.item}, #{item.spec}, #{item.number}, #{item.price}, #{item.total}, #{item.type}, #{item.remark}, #{item.createTime}, #{item.updateBy}, #{item.updateTime})
+        </foreach>
+    </insert>
+</mapper>

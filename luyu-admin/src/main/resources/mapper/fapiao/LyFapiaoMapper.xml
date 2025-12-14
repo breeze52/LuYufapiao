@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.luyu.fapiao.mapper.LyFapiaoMapper">
+    
+    <resultMap type="LyFapiao" id="LyFapiaoResult">
+        <result property="id"    column="id"    />
+        <result property="faid"    column="faid"    />
+        <result property="facon"    column="facon"    />
+        <result property="famoney"    column="famoney"    />
+        <result property="fatype"    column="fatype"    />
+        <result property="fastyle"    column="fastyle"    />
+        <result property="fauser"    column="fauser"    />
+        <result property="facreatime"    column="facreatime"    />
+        <result property="fagetime"    column="fagetime"    />
+        <result property="famoneytype"    column="famoneytype"    />
+        <result property="remark"    column="remark"    />
+        <result property="images"    column="images"    />
+    </resultMap>
+
+    <sql id="selectLyFapiaoVo">
+        select id, faid, facon, famoney, fatype, fastyle, fauser, facreatime, fagetime, famoneytype, remark, images from ly_fapiao
+    </sql>
+
+    <select id="selectLyFapiaoList" parameterType="LyFapiao" resultMap="LyFapiaoResult">
+        <include refid="selectLyFapiaoVo"/>
+        <where>  
+            <if test="faid != null  and faid != ''"> and faid like concat('%', #{faid}, '%')</if>
+            <if test="famoney != null "> and famoney = #{famoney}</if>
+            <if test="fatype != null  and fatype != ''"> and fatype = #{fatype}</if>
+            <if test="fastyle != null  and fastyle != ''"> and fastyle = #{fastyle}</if>
+            <if test="fauser != null  and fauser != ''"> and fauser = #{fauser}</if>
+            <if test="facreatime != null "> and facreatime = #{facreatime}</if>
+            <if test="famoneytype != null  and famoneytype != ''"> and famoneytype = #{famoneytype}</if>
+        </where>
+    </select>
+    
+    <select id="selectLyFapiaoById" parameterType="Long" resultMap="LyFapiaoResult">
+        <include refid="selectLyFapiaoVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertLyFapiao" parameterType="LyFapiao" useGeneratedKeys="true" keyProperty="id">
+        insert into ly_fapiao
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="faid != null">faid,</if>
+            <if test="facon != null">facon,</if>
+            <if test="famoney != null">famoney,</if>
+            <if test="fatype != null">fatype,</if>
+            <if test="fastyle != null">fastyle,</if>
+            <if test="fauser != null">fauser,</if>
+            <if test="facreatime != null">facreatime,</if>
+            <if test="fagetime != null">fagetime,</if>
+            <if test="famoneytype != null">famoneytype,</if>
+            <if test="remark != null">remark,</if>
+            <if test="images != null">images,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="faid != null">#{faid},</if>
+            <if test="facon != null">#{facon},</if>
+            <if test="famoney != null">#{famoney},</if>
+            <if test="fatype != null">#{fatype},</if>
+            <if test="fastyle != null">#{fastyle},</if>
+            <if test="fauser != null">#{fauser},</if>
+            <if test="facreatime != null">#{facreatime},</if>
+            <if test="fagetime != null">#{fagetime},</if>
+            <if test="famoneytype != null">#{famoneytype},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="images != null">#{images},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLyFapiao" parameterType="LyFapiao">
+        update ly_fapiao
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="faid != null">faid = #{faid},</if>
+            <if test="facon != null">facon = #{facon},</if>
+            <if test="famoney != null">famoney = #{famoney},</if>
+            <if test="fatype != null">fatype = #{fatype},</if>
+            <if test="fastyle != null">fastyle = #{fastyle},</if>
+            <if test="fauser != null">fauser = #{fauser},</if>
+            <if test="facreatime != null">facreatime = #{facreatime},</if>
+            <if test="fagetime != null">fagetime = #{fagetime},</if>
+            <if test="famoneytype != null">famoneytype = #{famoneytype},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="images != null">images = #{images},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteLyFapiaoById" parameterType="Long">
+        delete from ly_fapiao where id = #{id}
+    </delete>
+
+    <delete id="deleteLyFapiaoByIds" parameterType="String">
+        delete from ly_fapiao where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

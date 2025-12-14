@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.luyu.kehu.mapper.LyKehuMapper">
+    
+    <resultMap type="LyKehu" id="LyKehuResult">
+        <result property="id"    column="id"    />
+        <result property="com"    column="com"    />
+        <result property="dep"    column="dep"    />
+        <result property="name"    column="name"    />
+        <result property="phone"    column="phone"    />
+        <result property="position"    column="position"    />
+    </resultMap>
+
+    <sql id="selectLyKehuVo">
+        SELECT *
+        FROM ly_kehu
+        LEFT JOIN ly_com
+        ON ly_kehu.com=ly_com.id
+    </sql>
+
+    <select id="selectLyKehuList" parameterType="LyKehu" resultMap="LyKehuResult">
+        <include refid="selectLyKehuVo"/>
+        <where>  
+            <if test="com != null  and com != ''"> and com = #{com}</if>
+            <if test="dep != null  and dep != ''"> and dep = #{dep}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectLyKehuById" parameterType="Long" resultMap="LyKehuResult">
+        <include refid="selectLyKehuVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertLyKehu" parameterType="LyKehu" useGeneratedKeys="true" keyProperty="id">
+        insert into ly_kehu
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="com != null">com,</if>
+            <if test="dep != null">dep,</if>
+            <if test="name != null">name,</if>
+            <if test="phone != null">phone,</if>
+            <if test="position != null">position,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="com != null">#{com},</if>
+            <if test="dep != null">#{dep},</if>
+            <if test="name != null">#{name},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="position != null">#{position},</if>
+         </trim>
+    </insert>
+
+    <update id="updateLyKehu" parameterType="LyKehu">
+        update ly_kehu
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="com != null">com = #{com},</if>
+            <if test="dep != null">dep = #{dep},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="position != null">position = #{position},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteLyKehuById" parameterType="Long">
+        delete from ly_kehu where id = #{id}
+    </delete>
+
+    <delete id="deleteLyKehuByIds" parameterType="String">
+        delete from ly_kehu where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
